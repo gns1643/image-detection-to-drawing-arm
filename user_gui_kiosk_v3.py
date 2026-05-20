@@ -15,7 +15,6 @@ from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
 load_dotenv()
 from PyQt6.QtCore import QThread, pyqtSignal, Qt, QTimer, QSize
 from PyQt6.QtGui import QImage, QPixmap, QFont, QPainter, QColor, QIcon, QFontDatabase
-from qt_material import apply_stylesheet
 
 # Existing modules
 from modules import config
@@ -27,12 +26,16 @@ PEN_TCP_ARG_MAP = {
     "마카": "maka",
 }
 
-# Color Palette from image
-C_OCEAN_DEEP = "#0267C1"
-C_TWITTER_BLUE = "#0075C4"
-C_GOLDEN_ORANGE = "#EFA00B"
-C_SPICY_ORANGE = "#D65108"
-C_DARK_WALNUT = "#591F0A"
+# Color Palette (Vibrant Version)
+C_DARK_BG = "#303036"
+C_CYAN = "#30bced"
+C_CYAN_HOVER = "#52cbf0"
+C_CYAN_DARK = "#2593b8"
+C_SCARLET = "#fc5130"
+C_SCARLET_HOVER = "#ff6b4a"
+C_SCARLET_DARK = "#c94026"
+C_WHITE = "#FFFFFF"
+C_BLACK = "#000000"
 
 class CameraThread(QThread):
     change_pixmap_signal = pyqtSignal(np.ndarray)
@@ -132,7 +135,7 @@ class RobotDrawingThread(QThread):
 class KioskUserGui(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("AI 포토부스 - 키오스크 모드 (Shadow)")
+        self.setWindowTitle("AI 포토부스 - 키오스크 모드 (Vibrant)")
         
         self.processor = SketchProcessor()
         self.current_frame = None
@@ -194,6 +197,8 @@ class KioskUserGui(QMainWindow):
     def init_ui(self):
         self.central_widget = QWidget()
         self.setCentralWidget(self.central_widget)
+        # Global Background
+        self.central_widget.setStyleSheet(f"background-color: {C_DARK_BG};")
         self.main_layout = QVBoxLayout(self.central_widget)
         self.main_layout.setContentsMargins(0, 0, 0, 0)
         
@@ -227,11 +232,11 @@ class KioskUserGui(QMainWindow):
         
         label = QLabel("카메라 앞에 서주세요!")
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        label.setStyleSheet("font-size: 45px; font-weight: bold; color: white; margin: 15px;")
+        label.setStyleSheet(f"font-size: 45px; font-weight: bold; color: {C_WHITE}; margin: 15px;")
         layout.addWidget(label)
 
         self.camera_container = QFrame()
-        self.camera_container.setStyleSheet("background-color: black; border-top: 3px solid #2196F3; border-bottom: 3px solid #2196F3;")
+        self.camera_container.setStyleSheet(f"background-color: {C_DARK_BG}; border-top: 3px solid {C_CYAN}; border-bottom: 3px solid {C_CYAN};")
         self.apply_shadow(self.camera_container) # Apply shadow
         cam_grid = QGridLayout(self.camera_container)
         cam_grid.setContentsMargins(0,0,0,0)
@@ -244,28 +249,30 @@ class KioskUserGui(QMainWindow):
         
         self.overlay_label = QLabel("")
         self.overlay_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.overlay_label.setStyleSheet("color: white; font-size: 300px; font-weight: bold; background: transparent;")
+        self.overlay_label.setStyleSheet(f"color: {C_WHITE}; font-size: 300px; font-weight: bold; background: transparent;")
         cam_grid.addWidget(self.overlay_label, 0, 0)
         
         layout.addWidget(self.camera_container, stretch=1)
         
         btn_capture = QPushButton("사진 촬영")
         btn_capture.setFixedHeight(120)
-        btn_capture.setStyleSheet("""
-            QPushButton {
-                background-color: #F44336; 
-                color: white; 
+        btn_capture.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {C_SCARLET}; 
+                color: {C_WHITE}; 
                 font-size: 40px; 
                 font-weight: bold;
                 border-radius: 15px;
-            }
-            QPushButton:hover {
-                background-color: #E53935;
-            }
-            QPushButton:pressed {
-                background-color: #D32F2F;
+                border: 2px solid {C_WHITE};
+            }}
+            QPushButton:hover {{
+                background-color: {C_SCARLET_HOVER};
+                border: 4px solid {C_WHITE};
+            }}
+            QPushButton:pressed {{
+                background-color: {C_SCARLET_DARK};
                 padding-top: 5px;
-            }
+            }}
         """)
         self.apply_shadow(btn_capture) # Apply shadow
         btn_capture.clicked.connect(self.start_countdown)
@@ -281,13 +288,13 @@ class KioskUserGui(QMainWindow):
         
         label = QLabel("이 사진으로 진행할까요?")
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        label.setStyleSheet("font-size: 45px; font-weight: bold; color: white; margin: 15px;")
+        label.setStyleSheet(f"font-size: 45px; font-weight: bold; color: {C_WHITE}; margin: 15px;")
         layout.addWidget(label)
         
         self.approval_img_label = QLabel()
         self.approval_img_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.approval_img_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.approval_img_label.setStyleSheet("background-color: black; border-top: 3px solid #4CAF50; border-bottom: 3px solid #4CAF50;")
+        self.approval_img_label.setStyleSheet(f"background-color: {C_DARK_BG}; border-top: 3px solid {C_CYAN}; border-bottom: 3px solid {C_CYAN};")
         self.apply_shadow(self.approval_img_label) # Apply shadow
         layout.addWidget(self.approval_img_label, stretch=1)
         
@@ -297,42 +304,43 @@ class KioskUserGui(QMainWindow):
         
         btn_retake = QPushButton("다시 촬영")
         btn_retake.setFixedHeight(100)
-        btn_retake.setStyleSheet("""
-            QPushButton {
-                background-color: #757575; 
-                color: white; 
+        btn_retake.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {C_BLACK}; 
+                color: {C_WHITE}; 
                 font-size: 35px; 
                 font-weight: bold; 
                 border-radius: 10px;
-            }
-            QPushButton:hover {
-                background-color: #616161;
-            }
-            QPushButton:pressed {
-                background-color: #424242;
+                border: 2px solid {C_CYAN};
+            }}
+            QPushButton:hover {{
+                background-color: #4a4a52;
+            }}
+            QPushButton:pressed {{
+                background-color: #000000;
                 padding-top: 5px;
-            }
+            }}
         """)
         self.apply_shadow(btn_retake) # Apply shadow
         btn_retake.clicked.connect(self.retake_photo)
         
         btn_approve = QPushButton("이 사진 사용하기")
         btn_approve.setFixedHeight(100)
-        btn_approve.setStyleSheet("""
-            QPushButton {
-                background-color: #4CAF50; 
-                color: white; 
+        btn_approve.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {C_SCARLET}; 
+                color: {C_WHITE}; 
                 font-size: 35px; 
                 font-weight: bold; 
                 border-radius: 10px;
-            }
-            QPushButton:hover {
-                background-color: #43A047;
-            }
-            QPushButton:pressed {
-                background-color: #388E3C;
+            }}
+            QPushButton:hover {{
+                background-color: {C_SCARLET_HOVER};
+            }}
+            QPushButton:pressed {{
+                background-color: {C_SCARLET_DARK};
                 padding-top: 5px;
-            }
+            }}
         """)
         self.apply_shadow(btn_approve) # Apply shadow
         btn_approve.clicked.connect(self.go_to_pen_selection)
@@ -351,36 +359,45 @@ class KioskUserGui(QMainWindow):
 
         label = QLabel("사용할 펜을 선택해주세요")
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        label.setStyleSheet("font-size: 40px; font-weight: bold; color: white; margin: 20px;")
+        label.setStyleSheet(f"font-size: 40px; font-weight: bold; color: {C_WHITE}; margin: 20px;")
         layout.addWidget(label)
 
         self.pen_selected_label = QLabel("")
         self.pen_selected_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.pen_selected_label.setStyleSheet("font-size: 24px; color: white;")
+        self.pen_selected_label.setStyleSheet(f"font-size: 24px; color: {C_CYAN};")
         layout.addWidget(self.pen_selected_label)
 
         btn_layout = QHBoxLayout()
         btn_layout.setSpacing(25)
-        colors = ["#455A64", "#1976D2", "#E65100"]
-        hover_colors = ["#37474F", "#1565C0", "#EF6C00"]
-        pressed_colors = ["#263238", "#0D47A1", "#E65100"]
-
+        # Use provided palette for pen selection
+        pen_colors = [C_CYAN, C_SCARLET, C_BLACK]
+        
+        pen_hover_colors = [C_CYAN_HOVER, C_SCARLET_HOVER, "#4a4a52"]
+        pen_dark_colors = [C_CYAN_DARK, C_SCARLET_DARK, "#000000"]
+        
         for idx, pen_name in enumerate(config.PEN_PRESETS.keys()):
             btn = QPushButton(pen_name)
             btn.setFixedSize(280, 220)
+            base_c = pen_colors[idx % len(pen_colors)]
+            hov_c = pen_hover_colors[idx % len(pen_hover_colors)]
+            dark_c = pen_dark_colors[idx % len(pen_dark_colors)]
+            text_c = C_WHITE if base_c != C_CYAN else C_BLACK
+            
             btn.setStyleSheet(f"""
                 QPushButton {{
-                    background-color: {colors[idx % len(colors)]}; 
-                    color: white; 
+                    background-color: {base_c}; 
+                    color: {text_c}; 
                     font-size: 34px; 
                     font-weight: bold; 
                     border-radius: 20px;
+                    border: 2px solid {C_WHITE};
                 }}
                 QPushButton:hover {{
-                    background-color: {hover_colors[idx % len(hover_colors)]};
+                    border: 4px solid {C_WHITE};
+                    background-color: {hov_c};
                 }}
                 QPushButton:pressed {{
-                    background-color: {pressed_colors[idx % len(pressed_colors)]};
+                    background-color: {dark_c};
                     padding-top: 5px;
                 }}
             """)
@@ -394,21 +411,22 @@ class KioskUserGui(QMainWindow):
 
         btn_back = QPushButton("뒤로 가기")
         btn_back.setFixedSize(220, 70)
-        btn_back.setStyleSheet("""
-            QPushButton {
-                background-color: #757575;
-                color: white;
+        btn_back.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {C_DARK_BG};
+                color: {C_WHITE};
                 font-size: 24px;
                 font-weight: bold;
                 border-radius: 10px;
-            }
-            QPushButton:hover {
-                background-color: #616161;
-            }
-            QPushButton:pressed {
-                background-color: #424242;
+                border: 2px solid {C_CYAN};
+            }}
+            QPushButton:hover {{
+                background-color: #4a4a52;
+            }}
+            QPushButton:pressed {{
                 padding-top: 3px;
-            }
+                background-color: #1e1e22;
+            }}
         """)
         self.apply_shadow(btn_back) # Apply shadow
         btn_back.clicked.connect(lambda: self.stack.setCurrentWidget(self.page_approval))
@@ -422,46 +440,48 @@ class KioskUserGui(QMainWindow):
         
         label = QLabel("모드를 선택해주세요")
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        label.setStyleSheet("font-size: 40px; font-weight: bold; margin: 50px;")
+        label.setStyleSheet(f"font-size: 40px; font-weight: bold; color: {C_WHITE}; margin: 50px;")
         layout.addWidget(label)
         
         btn_layout = QHBoxLayout()
         btn_portrait = QPushButton("🎨 초상화\n(캐리커처)")
         btn_portrait.setFixedSize(400, 300)
-        btn_portrait.setStyleSheet("""
-            QPushButton {
-                background-color: #2196F3; 
-                color: white; 
+        btn_portrait.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {C_CYAN}; 
+                color: {C_BLACK}; 
                 font-size: 40px; 
                 border-radius: 20px;
-            }
-            QPushButton:hover {
-                background-color: #1E88E5;
-            }
-            QPushButton:pressed {
-                background-color: #1976D2;
+                border: 3px solid {C_WHITE};
+            }}
+            QPushButton:hover {{
+                background-color: {C_CYAN_HOVER};
+            }}
+            QPushButton:pressed {{
+                background-color: {C_CYAN_DARK};
                 padding-top: 5px;
-            }
+            }}
         """)
         self.apply_shadow(btn_portrait) # Apply shadow
         btn_portrait.clicked.connect(self.go_to_portrait_mode)
         
         btn_char = QPushButton("🐾 캐릭터\n동반 모드")
         btn_char.setFixedSize(400, 300)
-        btn_char.setStyleSheet("""
-            QPushButton {
-                background-color: #FF9800; 
-                color: white; 
+        btn_char.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {C_SCARLET}; 
+                color: {C_WHITE}; 
                 font-size: 40px; 
                 border-radius: 20px;
-            }
-            QPushButton:hover {
-                background-color: #FB8C00;
-            }
-            QPushButton:pressed {
-                background-color: #F57C00;
+                border: 3px solid {C_WHITE};
+            }}
+            QPushButton:hover {{
+                background-color: {C_SCARLET_HOVER};
+            }}
+            QPushButton:pressed {{
+                background-color: {C_SCARLET_DARK};
                 padding-top: 5px;
-            }
+            }}
         """)
         self.apply_shadow(btn_char) # Apply shadow
         btn_char.clicked.connect(self.go_to_char_mode)
@@ -477,21 +497,22 @@ class KioskUserGui(QMainWindow):
         
         btn_back = QPushButton("뒤로 가기")
         btn_back.setFixedSize(200, 60)
-        btn_back.setStyleSheet("""
-            QPushButton {
-                background-color: #757575;
-                color: white;
+        btn_back.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {C_DARK_BG};
+                color: {C_WHITE};
                 font-size: 20px;
                 font-weight: bold;
                 border-radius: 10px;
-            }
-            QPushButton:hover {
-                background-color: #616161;
-            }
-            QPushButton:pressed {
-                background-color: #424242;
+                border: 2px solid {C_CYAN};
+            }}
+            QPushButton:hover {{
+                background-color: #4a4a52;
+            }}
+            QPushButton:pressed {{
                 padding-top: 3px;
-            }
+                background-color: #1e1e22;
+            }}
         """)
         self.apply_shadow(btn_back) # Apply shadow
         btn_back.clicked.connect(lambda: self.stack.setCurrentWidget(self.page_pen))
@@ -506,7 +527,7 @@ class KioskUserGui(QMainWindow):
         # Left: Preview
         self.portrait_preview = QLabel()
         self.portrait_preview.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
-        self.portrait_preview.setStyleSheet("border: 3px solid #ccc; background-color: #eee; border-radius: 10px;")
+        self.portrait_preview.setStyleSheet(f"border: 3px solid {C_CYAN}; background-color: {C_BLACK}; border-radius: 10px;")
         self.apply_shadow(self.portrait_preview) # Apply shadow
         layout.addWidget(self.portrait_preview, stretch=1)
         
@@ -515,32 +536,42 @@ class KioskUserGui(QMainWindow):
         right_layout = QVBoxLayout(right_widget)
         
         label = QLabel("스타일을 선택하세요")
-        label.setStyleSheet("font-size: 30px; font-weight: bold; color: white;")
+        label.setStyleSheet(f"font-size: 30px; font-weight: bold; color: {C_WHITE};")
         right_layout.addWidget(label)
         
         self.portrait_btn_group = QWidget()
         self.portrait_grid = QGridLayout(self.portrait_btn_group)
         
-        colors = ["#F44336", "#4CAF50", "#FFC107", "#9C27B0"]
-        hover_colors = ["#E53935", "#43A047", "#FFB300", "#8E24AA"]
+        # Use provided palette
+        style_colors = [C_CYAN, C_SCARLET, C_CYAN, C_SCARLET]
+        
+        style_hover_colors = [C_CYAN_HOVER, C_SCARLET_HOVER, C_CYAN_HOVER, C_SCARLET_HOVER]
+        style_dark_colors = [C_CYAN_DARK, C_SCARLET_DARK, C_CYAN_DARK, C_SCARLET_DARK]
+        
         for i, (name, prompt) in enumerate(self.prompts_dict.items()):
             btn = QPushButton(name.split(".")[-1].strip())
             btn.setFixedSize(200, 100)
-            color = colors[i % len(colors)]
-            h_color = hover_colors[i % len(hover_colors)]
+            color = style_colors[i % len(style_colors)]
+            hov_c = style_hover_colors[i % len(style_hover_colors)]
+            dark_c = style_dark_colors[i % len(style_dark_colors)]
+            text_c = C_BLACK if color == C_CYAN else C_WHITE
+            
             btn.setStyleSheet(f"""
                 QPushButton {{
                     background-color: {color}; 
-                    color: white; 
+                    color: {text_c}; 
                     font-size: 18px; 
                     font-weight: bold; 
                     border-radius: 10px;
+                    border: 1px solid {C_WHITE};
                 }}
                 QPushButton:hover {{
-                    background-color: {h_color};
+                    border: 3px solid {C_WHITE};
+                    background-color: {hov_c};
                 }}
                 QPushButton:pressed {{
                     padding-top: 3px;
+                    background-color: {dark_c};
                 }}
             """)
             self.apply_shadow(btn, blur_radius=10, alpha=60) # Smaller shadow for grid items
@@ -550,31 +581,32 @@ class KioskUserGui(QMainWindow):
         portrait_scroll = QScrollArea()
         portrait_scroll.setWidgetResizable(True)
         portrait_scroll.setWidget(self.portrait_btn_group)
+        portrait_scroll.setStyleSheet(f"background-color: {C_DARK_BG}; border: none;")
         right_layout.addWidget(portrait_scroll)
         right_layout.addStretch()
         
         self.btn_start_portrait = QPushButton("생성 시작")
         self.btn_start_portrait.setFixedHeight(80)
         self.btn_start_portrait.setEnabled(False)
-        self.btn_start_portrait.setStyleSheet("""
-            QPushButton {
-                background-color: #2196F3; 
-                color: white; 
+        self.btn_start_portrait.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {C_SCARLET}; 
+                color: {C_WHITE}; 
                 font-size: 25px; 
                 font-weight: bold; 
                 border-radius: 10px;
-            }
-            QPushButton:hover {
-                background-color: #1E88E5;
-            }
-            QPushButton:pressed {
-                background-color: #1976D2;
+            }}
+            QPushButton:hover {{
+                background-color: {C_SCARLET_HOVER};
+            }}
+            QPushButton:pressed {{
+                background-color: {C_SCARLET_DARK};
                 padding-top: 5px;
-            }
-            QPushButton:disabled {
-                background-color: #BDBDBD;
-                color: #757575;
-            }
+            }}
+            QPushButton:disabled {{
+                background-color: #444;
+                color: #777;
+            }}
         """)
         self.apply_shadow(self.btn_start_portrait) # Apply shadow
         self.btn_start_portrait.clicked.connect(self.start_generation)
@@ -582,21 +614,22 @@ class KioskUserGui(QMainWindow):
         
         btn_back = QPushButton("이전으로")
         btn_back.setFixedHeight(50)
-        btn_back.setStyleSheet("""
-            QPushButton {
-                background-color: #757575;
-                color: white;
+        btn_back.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {C_DARK_BG};
+                color: {C_WHITE};
                 font-size: 18px;
                 font-weight: bold;
                 border-radius: 10px;
-            }
-            QPushButton:hover {
-                background-color: #616161;
-            }
-            QPushButton:pressed {
-                background-color: #424242;
+                border: 2px solid {C_CYAN};
+            }}
+            QPushButton:hover {{
+                background-color: #4a4a52;
+            }}
+            QPushButton:pressed {{
                 padding-top: 3px;
-            }
+                background-color: #1e1e22;
+            }}
         """)
         self.apply_shadow(btn_back) # Apply shadow
         btn_back.clicked.connect(lambda: self.stack.setCurrentWidget(self.page_mode))
@@ -614,7 +647,7 @@ class KioskUserGui(QMainWindow):
         # Left: Preview
         self.char_preview = QLabel()
         self.char_preview.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
-        self.char_preview.setStyleSheet("border: 4px solid #F9A826; background-color: #1e1e1e; border-radius: 20px;")
+        self.char_preview.setStyleSheet(f"border: 4px solid {C_CYAN}; background-color: {C_BLACK}; border-radius: 20px;")
         self.apply_shadow(self.char_preview) # Apply shadow
         layout.addWidget(self.char_preview, stretch=2)
         
@@ -626,12 +659,13 @@ class KioskUserGui(QMainWindow):
         
         # Characters
         label_char = QLabel("1. 캐릭터 선택")
-        label_char.setStyleSheet("font-size: 28px; font-weight: bold; color: #333;")
+        label_char.setStyleSheet(f"font-size: 28px; font-weight: bold; color: {C_WHITE};")
         right_layout.addWidget(label_char)
         
         char_scroll = QScrollArea()
         char_scroll.setFixedHeight(180)
         char_scroll.setWidgetResizable(True)
+        char_scroll.setStyleSheet(f"background-color: {C_DARK_BG}; border: none;")
         char_container = QWidget()
         char_container.setStyleSheet("background: transparent;")
         char_layout = QHBoxLayout(char_container)
@@ -650,18 +684,20 @@ class KioskUserGui(QMainWindow):
                 btn.setIcon(QIcon(pixmap))
                 btn.setIconSize(QSize(120, 120))
             
-            btn.setStyleSheet("""
-                QPushButton {
-                    background-color: #607D8B; 
+            btn.setStyleSheet(f"""
+                QPushButton {{
+                    background-color: {C_CYAN}; 
                     border-radius: 15px; 
-                    border: 2px solid #455A64;
-                }
-                QPushButton:hover {
-                    background-color: #546E7A;
-                }
-                QPushButton:pressed {
-                    background-color: #37474F;
-                }
+                    border: 2px solid {C_WHITE};
+                }}
+                QPushButton:hover {{
+                    border: 4px solid {C_WHITE};
+                    background-color: {C_CYAN_HOVER};
+                }}
+                QPushButton:pressed {{
+                    background-color: {C_CYAN_DARK};
+                    padding-top: 5px;
+                }}
             """)
             self.apply_shadow(btn, blur_radius=10, alpha=60)
             btn.clicked.connect(lambda checked, img=f: self.select_character(img))
@@ -671,38 +707,47 @@ class KioskUserGui(QMainWindow):
         
         # Prompts (Action styles)
         label_prompt = QLabel("2. 동반 스타일 선택")
-        label_prompt.setStyleSheet("font-size: 28px; font-weight: bold; color: #333;")
+        label_prompt.setStyleSheet(f"font-size: 28px; font-weight: bold; color: {C_WHITE};")
         right_layout.addWidget(label_prompt)
         
         prompt_scroll = QScrollArea()
         prompt_scroll.setWidgetResizable(True)
+        prompt_scroll.setStyleSheet(f"background-color: {C_DARK_BG}; border: none;")
         prompt_container = QWidget()
         prompt_container.setStyleSheet("background: transparent;")
         prompt_grid = QGridLayout(prompt_container)
         prompt_grid.setSpacing(12)
         
-        colors = ["#78909C", "#5C6BC0", "#26A69A", "#42A5F5"]
-        hover_colors = ["#607D8B", "#3F51B5", "#009688", "#2196F3"]
+        style_colors = [C_CYAN, C_SCARLET, C_CYAN, C_SCARLET]
+        
+        style_hover_colors = [C_CYAN_HOVER, C_SCARLET_HOVER, C_CYAN_HOVER, C_SCARLET_HOVER]
+        style_dark_colors = [C_CYAN_DARK, C_SCARLET_DARK, C_CYAN_DARK, C_SCARLET_DARK]
         
         for i, (name, prompt) in enumerate(self.char_prompts_dict.items()):
             btn = QPushButton(name)
             btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-            color = colors[i % len(colors)]
-            h_color = hover_colors[i % len(hover_colors)]
+            color = style_colors[i % len(style_colors)]
+            hov_c = style_hover_colors[i % len(style_hover_colors)]
+            dark_c = style_dark_colors[i % len(style_dark_colors)]
+            text_c = C_BLACK if color == C_CYAN else C_WHITE
+            
             btn.setStyleSheet(f"""
                 QPushButton {{
                     background-color: {color}; 
-                    color: white; 
+                    color: {text_c}; 
                     font-size: 20px; 
                     font-weight: bold; 
                     border-radius: 12px; 
                     padding: 10px;
+                    border: 1px solid {C_WHITE};
                 }}
                 QPushButton:hover {{
-                    background-color: {h_color};
+                    border: 3px solid {C_WHITE};
+                    background-color: {hov_c};
                 }}
                 QPushButton:pressed {{
                     padding-top: 3px;
+                    background-color: {dark_c};
                 }}
             """)
             self.apply_shadow(btn, blur_radius=10, alpha=60)
@@ -715,25 +760,25 @@ class KioskUserGui(QMainWindow):
         self.btn_start_char = QPushButton("생성 시작")
         self.btn_start_char.setFixedHeight(80)
         self.btn_start_char.setEnabled(False)
-        self.btn_start_char.setStyleSheet("""
-            QPushButton {
-                background-color: #FF9800; 
-                color: white; 
+        self.btn_start_char.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {C_SCARLET}; 
+                color: {C_WHITE}; 
                 font-size: 28px; 
                 font-weight: bold; 
                 border-radius: 15px;
-            }
-            QPushButton:hover {
-                background-color: #FB8C00;
-            }
-            QPushButton:pressed {
-                background-color: #F57C00;
+            }}
+            QPushButton:hover {{
+                background-color: {C_SCARLET_HOVER};
+            }}
+            QPushButton:pressed {{
+                background-color: {C_SCARLET_DARK};
                 padding-top: 5px;
-            }
-            QPushButton:disabled {
-                background-color: #BDBDBD;
-                color: #757575;
-            }
+            }}
+            QPushButton:disabled {{
+                background-color: #444;
+                color: #777;
+            }}
         """)
         self.apply_shadow(self.btn_start_char)
         self.btn_start_char.clicked.connect(self.start_generation)
@@ -741,21 +786,22 @@ class KioskUserGui(QMainWindow):
         
         btn_back = QPushButton("이전으로")
         btn_back.setFixedHeight(60)
-        btn_back.setStyleSheet("""
-            QPushButton {
-                background-color: #757575; 
-                color: white; 
+        btn_back.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {C_DARK_BG}; 
+                color: {C_WHITE}; 
                 font-size: 22px; 
                 font-weight: bold; 
                 border-radius: 12px;
-            }
-            QPushButton:hover {
-                background-color: #616161;
-            }
-            QPushButton:pressed {
-                background-color: #424242;
+                border: 2px solid {C_CYAN};
+            }}
+            QPushButton:hover {{
+                background-color: #4a4a52;
+            }}
+            QPushButton:pressed {{
                 padding-top: 3px;
-            }
+                background-color: #1e1e22;
+            }}
         """)
         self.apply_shadow(btn_back)
         btn_back.clicked.connect(lambda: self.stack.setCurrentWidget(self.page_mode))
@@ -776,13 +822,13 @@ class KioskUserGui(QMainWindow):
         left_layout.setContentsMargins(0, 0, 0, 0)
         left_title = QLabel("원본 사진")
         left_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        left_title.setStyleSheet("font-size: 22px; font-weight: bold; color: white;")
+        left_title.setStyleSheet(f"font-size: 22px; font-weight: bold; color: {C_WHITE};")
         left_layout.addWidget(left_title)
         self.result_orig_label = QLabel()
         self.result_orig_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.result_orig_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.result_orig_label.setMinimumSize(400, 500)
-        self.result_orig_label.setStyleSheet("border: 5px solid #4CAF50; background-color: #1e1e1e; border-radius: 10px;")
+        self.result_orig_label.setStyleSheet(f"border: 5px solid {C_CYAN}; background-color: {C_BLACK}; border-radius: 10px;")
         self.apply_shadow(self.result_orig_label)
         left_layout.addWidget(self.result_orig_label, stretch=1)
         layout.addWidget(left_widget, stretch=1)
@@ -790,7 +836,7 @@ class KioskUserGui(QMainWindow):
         self.result_arrow_label = QLabel("→")
         self.result_arrow_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.result_arrow_label.setFixedWidth(80)
-        self.result_arrow_label.setStyleSheet("font-size: 64px; font-weight: bold; color: white;")
+        self.result_arrow_label.setStyleSheet(f"font-size: 64px; font-weight: bold; color: {C_WHITE};")
         layout.addWidget(self.result_arrow_label)
         
         # Right: Result
@@ -799,19 +845,31 @@ class KioskUserGui(QMainWindow):
         right_layout.setContentsMargins(0, 0, 0, 0)
         self.result_title = QLabel("AI가 그림을 그리고 있습니다...")
         self.result_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.result_title.setStyleSheet("font-size: 25px; font-weight: bold; color: white;")
+        self.result_title.setStyleSheet(f"font-size: 25px; font-weight: bold; color: {C_CYAN};")
         right_layout.addWidget(self.result_title)
         
         self.result_img_label = QLabel()
         self.result_img_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.result_img_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.result_img_label.setMinimumSize(400, 500)
-        self.result_img_label.setStyleSheet("border: 5px solid #2196F3; background-color: #1e1e1e; border-radius: 10px;")
+        self.result_img_label.setStyleSheet(f"border: 5px solid {C_SCARLET}; background-color: {C_BLACK}; border-radius: 10px;")
         self.apply_shadow(self.result_img_label)
         right_layout.addWidget(self.result_img_label, stretch=1)
         
         self.result_progress = QProgressBar()
         self.result_progress.setFixedHeight(30)
+        self.result_progress.setStyleSheet(f"""
+            QProgressBar {{
+                border: 2px solid {C_WHITE};
+                border-radius: 5px;
+                text-align: center;
+                background-color: {C_DARK_BG};
+                color: {C_WHITE};
+            }}
+            QProgressBar::chunk {{
+                background-color: {C_CYAN};
+            }}
+        """)
         right_layout.addWidget(self.result_progress)
         
         layout.addWidget(right_widget, stretch=1)
@@ -1224,13 +1282,20 @@ if __name__ == "__main__":
         if font_id != -1:
             font_family = QFontDatabase.applicationFontFamilies(font_id)[0]
     
-    # Apply modern Material Design theme
-    apply_stylesheet(app, theme='dark_teal.xml')
-    
-    # FORCE font after stylesheet application
+    # FORCE font and set basic styles
     app.setFont(QFont(font_family))
-    # Additionally set global stylesheet to ensure everything uses the font
-    app.setStyleSheet(app.styleSheet() + f"\n* {{ font-family: '{font_family}'; }}")
+    app.setStyleSheet(f"""
+        * {{ 
+            font-family: '{font_family}'; 
+            color: {C_WHITE};
+        }}
+        QWidget {{
+            background-color: {C_DARK_BG};
+        }}
+        QScrollArea {{
+            border: none;
+        }}
+    """)
     
     gui = KioskUserGui()
     gui.show()
